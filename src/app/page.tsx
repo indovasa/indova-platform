@@ -1,668 +1,464 @@
-// === START OF INDOVA ===
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 
-type ViewMode = "landing" | "client" | "admin";
 type Lang = "ar" | "en" | "zh";
-type PartySide = "SA" | "CN";
-type SectorKey = "MODERN_CONSTRUCTION" | "CLEAN_ENERGY_WATER" | "PACKAGING_FOOD_TECH";
-type StageKey = "ENTRY_GATE" | "VERIFICATION_VETTING" | "SMART_MATCH" | "DEAL_EXECUTION";
-type GateStatusKey = "BLIND_VIEWED" | "SA_APPROVED" | "CN_APPROVED" | "MUTUAL_CONFIRMED";
-type SafeguardKey = "NONE" | "REASSIGNED_MATCH" | "CREDIT_HELD" | "REFUND_ISSUED";
 
-const STAGES = [
-  {
-    id: 1 as const,
-    feeUsd: 8,
-    title: { ar: "بوابة الدخول", en: "Entry Gate", zh: "准入启动" },
-    summary: {
-      ar: "تفعيل الملف وبدء عدّ الإطار الزمني المستهدف (88 يوماً).",
-      en: "Activate profile and start the 88-day target cycle.",
-      zh: "激活档案并启动 88 天目标周期。",
+const content = {
+  ar: {
+    dir: "rtl" as const,
+    nav: {
+      overview: "عن المنصة",
+      tracks: "مسارات التعاون",
+      process: "منهجية 8-8-8-8",
+      apply: "بدء التقديم",
     },
-    cta: { ar: "دفع وتفعيل — $8", en: "Pay & Activate — $8", zh: "支付并激活 — $8" },
+    badge: "نموذج الحوكمة 8-8-8-8 • إطار زمني مستهدف 88 يوماً",
+    heroTitle: "INDOVA — الجسر الذكي لنقل المعرفة الصناعية وتوطين التصنيع",
+    heroSub:
+      "نربط المستثمرين والمصانع في المملكة العربية السعودية بنخبة المصانع ومزودي التقنية في الصين عبر 4 مراحل منظمة، مع حجب بيانات الهوية بالكامل حتى اجتياز بوابة الموافقة المزدوجة.",
+    ctaPrimary: "ابدأ التقديم عبر بوابة الدخول — $8",
+    ctaSecondary: "استكشف مسارات التعاون",
+    stats: [
+      { value: "3", label: "مسارات توطين متخصصة" },
+      { value: "88", label: "يوماً إطار زمني مستهدف" },
+      { value: "100%", label: "سرية وحجب للهوية قبل التوافق" },
+      { value: "4", label: "بوابات تحقق واعتماد" },
+    ],
+    tracksTitle: "مسارات التعاون الصناعي",
+    tracksSub: "حلول مصممة لنقل التقنية وبناء القدرات الإنتاجية المحلية بكفاءة عالية",
+    tracks: [
+      {
+        code: "IKT",
+        title: "نقل المعرفة الصناعية",
+        desc: "نقل التراخيص الفنية، أسرار التشغيل، وتدريب الكوادر الهندسية لتأسيس خطوط إنتاج محلية بمعايير عالمية.",
+      },
+      {
+        code: "IJV",
+        title: "المشاريع الصناعية المشتركة",
+        desc: "تأسيس شراكات استراتيجية متوازنة تجمع رأس المال والسوق السعودي مع الخبرة التصنيعية والتقنية الصينية.",
+      },
+      {
+        code: "PLS",
+        title: "توريد وتشغيل خطوط الإنتاج",
+        desc: "تصميم وتوريد وتركيب خطوط الإنتاج المتكاملة مع ضمان التشغيل ونقل المعرفة التشغيلية للمصنع.",
+      },
+    ],
+    stagesTitle: "منهجية العمل — البوابات الأربع (8-8-8-8)",
+    stagesSub: "مسار منضبط يضمن الجدية ويحمي حقوق الطرفين في كل مرحلة",
+    stages: [
+      {
+        step: "01",
+        fee: "$8",
+        title: "بوابة الدخول",
+        desc: "تفعيل الملف الصناعي وتحديد المتطلبات الفنية وبدء عد الإطار الزمني المستهدف (88 يوماً).",
+      },
+      {
+        step: "02",
+        fee: "$80",
+        title: "التأهيل والاعتماد",
+        desc: "فحص الوثائق والقدرات الفنية والمالية ضمن أول 8 أيام ومنح شارة الطرف الموثق.",
+      },
+      {
+        step: "03",
+        fee: "$800",
+        title: "المطابقة الذكية",
+        desc: "تحليل التوافق الفني، ملف المطابقة المجهول، وتوصيات الفجوات قبل بوابة الموافقة المزدوجة.",
+      },
+      {
+        step: "04",
+        fee: "$8,000",
+        title: "الإغلاق والتنفيذ",
+        desc: "اجتماع كشف الهويات، زيارة ميدانية لمدة 5 ليالٍ (بدون طيران)، ترجمة فنية، وتنسيق قانوني للعقود.",
+      },
+    ],
+    applyTitle: "انضم إلى منظومة INDOVA الصناعية",
+    applySub: "اختر صفة الجهة المتقدمة لبدء إجراءات التأهيل والمطابقة",
+    saudiPartner: "مستثمر أو مصنع سعودي",
+    saudiDesc: "تبحث عن شريك تقني، نقل معرفة صناعية، أو خط إنتاج متكامل للتوطين في المملكة.",
+    chinaPartner: "مصنع أو مزود تقنية صيني",
+    chinaDesc: "تمتلك تقنية صناعية معتمدة وترغب في التوسع في السوق السعودي عبر شراكة موثوقة.",
+    applyBtn: "فتح نموذج التقديم",
+    footer: "INDOVA — منصة نقل المعرفة الصناعية وتوطين التصنيع • جميع الحقوق محفوظة © 2026",
   },
-  {
-    id: 2 as const,
-    feeUsd: 80,
-    title: { ar: "التأهيل والاعتماد", en: "Verification & Vetting", zh: "资质核验" },
-    summary: {
-      ar: "فحص الوثائق والاعتمادات (ضمن أول 8 أيام مستهدفة) ومنح شارة الطرف الموثّق.",
-      en: "Document & compliance audit (targeted within first 8 days) for Verified Entity status.",
-      zh: "开展资质与合规审核（目标于前 8 天内完成）并授予已认证主体标识。",
+  en: {
+    dir: "ltr" as const,
+    nav: {
+      overview: "Overview",
+      tracks: "Cooperation Tracks",
+      process: "8-8-8-8 Model",
+      apply: "Apply Now",
     },
-    cta: { ar: "بدء التأهيل — $80", en: "Start Vetting — $80", zh: "开启核验 — $80" },
+    badge: "8-8-8-8 Governance Model • 88-Day Target Framework",
+    heroTitle: "INDOVA — Smart Bridge for Industrial Knowledge Transfer & Localization",
+    heroSub:
+      "Connecting Saudi investors and manufacturers with vetted Chinese technology providers through 4 structured gates, keeping identities fully masked until mutual approval.",
+    ctaPrimary: "Start via Entry Gate — $8",
+    ctaSecondary: "Explore Tracks",
+    stats: [
+      { value: "3", label: "Localization Tracks" },
+      { value: "88", label: "Days Target Timeline" },
+      { value: "100%", label: "Pre-Approval Anonymity" },
+      { value: "4", label: "Verification Gates" },
+    ],
+    tracksTitle: "Industrial Cooperation Tracks",
+    tracksSub: "Structured pathways to transfer manufacturing know-how and localize production",
+    tracks: [
+      {
+        code: "IKT",
+        title: "Industrial Knowledge Transfer",
+        desc: "Technical licensing, operational know-how transfer, and engineering training to establish local capabilities.",
+      },
+      {
+        code: "IJV",
+        title: "Industrial Joint Ventures",
+        desc: "Balanced strategic partnerships combining Saudi market access and capital with Chinese manufacturing expertise.",
+      },
+      {
+        code: "PLS",
+        title: "Production Line Sales",
+        desc: "End-to-end engineering, supply, installation, and commissioning of turnkey industrial production lines.",
+      },
+    ],
+    stagesTitle: "The 4-Gate Methodology (8-8-8-8)",
+    stagesSub: "A disciplined workflow ensuring mutual readiness and IP protection",
+    stages: [
+      {
+        step: "01",
+        fee: "$8",
+        title: "Entry Gate",
+        desc: "Profile activation, technical scoping, and initiation of the 88-day target timeline.",
+      },
+      {
+        step: "02",
+        fee: "$80",
+        title: "Vetting & Accreditation",
+        desc: "Document and capability audit within the first 8 days to grant Verified Partner status.",
+      },
+      {
+        step: "03",
+        fee: "$800",
+        title: "Smart Matching",
+        desc: "Weighted compatibility scoring, blind match dossier, and gap analysis prior to mutual consent.",
+      },
+      {
+        step: "04",
+        fee: "$8,000",
+        title: "Closing & Execution",
+        desc: "Identity reveal meeting, 5-night hosted delegation stay (excl. flights), technical translation, and legal coordination.",
+      },
+    ],
+    applyTitle: "Join the INDOVA Industrial Ecosystem",
+    applySub: "Select your entity profile to initiate vetting and matching",
+    saudiPartner: "Saudi Investor or Manufacturer",
+    saudiDesc: "Seeking technology partners, industrial know-how transfer, or turnkey production lines for localization.",
+    chinaPartner: "Chinese Manufacturer or Tech Provider",
+    chinaDesc: "Offering proven industrial technology and seeking structured expansion into the Saudi market.",
+    applyBtn: "Start Application",
+    footer: "INDOVA — Industrial Knowledge Transfer & Localization Platform • © 2026",
   },
-  {
-    id: 3 as const,
-    feeUsd: 800,
-    title: { ar: "المطابقة الذكية", en: "Smart Match", zh: "智能匹配" },
-    summary: {
-      ar: "حساب WSM، ملف التطابق المجهول، وتوصيات الفجوات قبل بوابة الموافقة المزدوجة (8 أيام).",
-      en: "WSM scoring, Blind Match Profile & gap analysis prior to the 8-day Mutual Gate.",
-      zh: "WSM 匹配评估、匿名匹配档案及 8 天双向确认前的差距建议。",
+  zh: {
+    dir: "ltr" as const,
+    nav: {
+      overview: "平台概览",
+      tracks: "合作模式",
+      process: "8-8-8-8 机制",
+      apply: "立即申请",
     },
-    cta: { ar: "تفعيل المطابقة — $800", en: "Unlock Smart Match — $800", zh: "开启智能匹配 — $800" },
-  },
-  {
-    id: 4 as const,
-    feeUsd: 8000,
-    title: { ar: "الإغلاق والتنفيذ", en: "Deal Execution", zh: "签约落地" },
-    summary: {
-      ar: "اجتماع كشف الهويات، إقامة 5 ليالٍ (بدون طيران)، ترجمة، وتنسيق قانوني للعقود.",
-      en: "Identity disclosure call, 5-night stay (airfare excluded), translation & legal contract support.",
-      zh: "身份公开对接会、5 晚酒店住宿（不含机票）、专业翻译及合同法务协调。",
-    },
-    cta: { ar: "إتمام الإغلاق — $8,000", en: "Execute Stage — $8,000", zh: "完成签约落地 — $8,000" },
-  },
-];
-
-const SECTORS: Record<SectorKey, Record<Lang, string>> = {
-  MODERN_CONSTRUCTION: {
-    ar: "تقنيات البناء الحديث ومواد البناء المستدامة",
-    en: "Modern Construction & Sustainable Building Materials",
-    zh: "现代建筑技术与可持续建材",
-  },
-  CLEAN_ENERGY_WATER: {
-    ar: "حلول الطاقة النظيفة وتقنيات الاستدامة والمياه",
-    en: "Clean Energy, Sustainability & Water Tech",
-    zh: "清洁能源、可持续发展与水处理技术",
-  },
-  PACKAGING_FOOD_TECH: {
-    ar: "التعبئة والتغليف الصناعي وتقنيات التصنيع الغذائي",
-    en: "Industrial Packaging & Food Processing Tech",
-    zh: "工业包装与食品加工生产线技术",
+    badge: "8-8-8-8 治理模型 • 88天目标周期框架",
+    heroTitle: "INDOVA — 中沙工业知识转移与本地化制造智能桥梁",
+    heroSub:
+      "通过四阶段结构化机制连接沙特投资者与优质中国制造及技术企业，在双方正式确认匹配前全程保护商业身份隐私。",
+    ctaPrimary: "开启准入通道 — $8",
+    ctaSecondary: "了解合作模式",
+    stats: [
+      { value: "3", label: "大核心合作路径" },
+      { value: "88", label: "天目标推进周期" },
+      { value: "100%", label: "双向确认前身份保密" },
+      { value: "4", label: "道严格审核关卡" },
+    ],
+    tracksTitle: "三大工业合作路径",
+    tracksSub: "专为技术转移与沙特本地化产能建设打造的结构化方案",
+    tracks: [
+      {
+        code: "IKT",
+        title: "工业知识与技术转移",
+        desc: "提供技术授权、工艺诀窍转移及工程团队培训，助力沙特建立高标准本地化生产能力。",
+      },
+      {
+        code: "IJV",
+        title: "工业合资企业",
+        desc: "整合沙特资本与市场准入优势及中国成熟制造技术，建立长期稳健的合资工厂。",
+      },
+      {
+        code: "PLS",
+        title: "整套生产线输出",
+        desc: "提供交钥匙生产线的定制设计、设备供应、安装调试及全流程运营指导。",
+      },
+    ],
+    stagesTitle: "四阶段推进机制 (8-8-8-8)",
+    stagesSub: "严谨透明的筛选流程，保障双方权益与合作效率",
+    stages: [
+      {
+        step: "01",
+        fee: "$8",
+        title: "准入通道",
+        desc: "激活企业档案、明确技术需求，正式启动88天目标推进周期。",
+      },
+      {
+        step: "02",
+        fee: "$80",
+        title: "资质审核与认证",
+        desc: "在首个8天内完成资质与产能核验，授予认证合作伙伴标识。",
+      },
+      {
+        step: "03",
+        fee: "$800",
+        title: "智能精准匹配",
+        desc: "基于多维权重模型生成匿名匹配报告与差距评估，待双方确认意向。",
+      },
+      {
+        step: "04",
+        fee: "$8,000",
+        title: "签约与落地执行",
+        desc: "身份披露会议、5晚商务接待（不含机票）、专业技术翻译及法律合同协调。",
+      },
+    ],
+    applyTitle: "加入 INDOVA 工业合作生态",
+    applySub: "选择您的企业身份以启动资质审核与匹配流程",
+    saudiPartner: "沙特投资者 / 制造企业",
+    saudiDesc: "寻求技术合作伙伴、工业知识转移或交钥匙生产线以实现沙特本地化生产。",
+    chinaPartner: "中国制造企业 / 技术供应商",
+    chinaDesc: "拥有成熟工业技术与产线能力，希望通过规范机制拓展沙特市场。",
+    applyBtn: "进入申请通道",
+    footer: "INDOVA — 工业知识转移与本地化制造平台 • © 2026",
   },
 };
 
-export default function IndovaAllInOnePreview() {
-  const [viewMode, setViewMode] = useState<ViewMode>("landing");
+export default function HomePage() {
   const [lang, setLang] = useState<Lang>("ar");
-  const isRtl = lang === "ar";
-
-  const [clientTab, setClientTab] = useState<"onboarding" | "dashboard">("onboarding");
-  const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [side, setSide] = useState<PartySide>("SA");
-  const [sector, setSector] = useState<SectorKey>("PACKAGING_FOOD_TECH");
-  const [cooperationModel, setCooperationModel] = useState("نقل معرفة وتوطين خط إنتاج");
-  const [capexRange, setCapexRange] = useState("$500,000 – $1,000,000");
-  const [timeline, setTimeline] = useState("3–6 أشهر");
-  const [legalName, setLegalName] = useState("");
-  const [regNumber, setRegNumber] = useState("");
-  const [contactInfo, setContactInfo] = useState("");
-  const [unlockedStage, setUnlockedStage] = useState<number>(1);
-  const [paidStages, setPaidStages] = useState<number[]>([1]);
-  const [mutualGateConfirmed, setMutualGateConfirmed] = useState(false);
-  const [safeguardChoice, setSafeguardChoice] = useState<"REASSIGN" | "HOLD" | "REFUND">("REASSIGN");
-
-  const [cases, setCases] = useState([
-    {
-      id: "case-1",
-      matchCode: "IND-MATCH-2026-014",
-      sector: "PACKAGING_FOOD_TECH" as SectorKey,
-      saudiEntity: "مصنع أغذية — المنطقة الغربية (سري)",
-      chineseEntity: "مصنع تعبئة — قوانغدونغ (سري)",
-      stage: "SMART_MATCH" as StageKey,
-      paidAmountUsd: 888,
-      daysRemaining88: 64,
-      isVerified: true,
-      wsmScore: 89.75,
-      gapAlert: "C7 (<75): مواءمة SFDA وتعريب واجهة HMI",
-      gateStatus: "SA_APPROVED" as GateStatusKey,
-      gateDaysRemaining8: 3,
-      safeguardAction: "NONE" as SafeguardKey,
-    },
-    {
-      id: "case-2",
-      matchCode: "IND-MATCH-2026-019",
-      sector: "MODERN_CONSTRUCTION" as SectorKey,
-      saudiEntity: "مجموعة تطوير — الرياض (سري)",
-      chineseEntity: "وحدات مسبقة الصنع — جيانغسو (سري)",
-      stage: "VERIFICATION_VETTING" as StageKey,
-      paidAmountUsd: 88,
-      daysRemaining88: 79,
-      isVerified: false,
-      wsmScore: 81.5,
-      gapAlert: "C4 (<75): مواءمة الجدول الزمني مع كود البناء SBC",
-      gateStatus: "BLIND_VIEWED" as GateStatusKey,
-      gateDaysRemaining8: 8,
-      safeguardAction: "NONE" as SafeguardKey,
-    },
-  ]);
-  const [selectedCaseId, setSelectedCaseId] = useState("case-1");
-  const [c5Score, setC5Score] = useState(95);
-  const [c7Score, setC7Score] = useState(72);
-
-  const selectedCase = useMemo(
-    () => cases.find((c) => c.id === selectedCaseId) ?? cases[0],
-    [cases, selectedCaseId]
-  );
-
-  const liveWsm = useMemo(() => {
-    const base = 0.15 * 85 + 0.15 * 90 + 0.1 * 88 + 0.1 * 80 + 0.15 * 85;
-    return Number((base + 0.2 * c5Score + 0.15 * c7Score).toFixed(2));
-  }, [c5Score, c7Score]);
-
-  const totalPaidUsd = useMemo(
-    () =>
-      paidStages.reduce((sum, id) => {
-        const s = STAGES.find((x) => x.id === id);
-        return sum + (s ? s.feeUsd : 0);
-      }, 0),
-    [paidStages]
-  );
+  const t = content[lang];
 
   return (
-    <div dir={isRtl ? "rtl" : "ltr"} className="min-h-screen bg-slate-50 text-slate-900 font-sans">
-      <nav className="sticky top-0 z-50 bg-slate-900 text-white px-4 py-3 shadow-md">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="font-extrabold tracking-wider text-emerald-400 text-lg">INDOVA</span>
-            <span className="text-xs text-slate-300 hidden sm:inline">
-              {lang === "ar"
-                ? "| معاينة المنصة المتكاملة"
-                : lang === "en"
-                ? "| Platform Live Preview"
-                : "| 平台一体化预览"}
-            </span>
+    <div dir={t.dir} className="min-h-screen bg-[#F4F7F6] text-[#0A192F] font-sans">
+      {/* Header / Navbar */}
+      <header className="sticky top-0 z-50 bg-[#0A192F]/95 backdrop-blur border-b border-white/10 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+          {/* Brand Logo */}
+          <div className="flex items-center gap-3">
+            <svg
+              width="38"
+              height="38"
+              viewBox="0 0 40 40"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="shrink-0"
+            >
+              <rect x="4" y="4" width="14" height="14" rx="2" stroke="#C58B38" strokeWidth="2.5" />
+              <rect x="22" y="22" width="14" height="14" rx="2" stroke="#0C5A3E" strokeWidth="2.5" />
+              <path d="M18 11H29V22" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M22 29H11V18" stroke="#C58B38" strokeWidth="2.5" strokeLinecap="round" />
+            </svg>
+            <div>
+              <span className="text-xl font-bold tracking-wider block leading-none">INDOVA</span>
+              <span className="text-[11px] text-[#C58B38] tracking-widest uppercase">
+                Industrial Knowledge Transfer
+              </span>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 bg-slate-800 p-1 rounded-xl text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setViewMode("landing")}
-              className={`px-3 py-1.5 rounded-lg transition ${
-                viewMode === "landing" ? "bg-emerald-600 text-white" : "text-slate-300 hover:text-white"
-              }`}
-            >
-              {lang === "ar" ? "1. الصفحة التعريفية" : lang === "en" ? "1. Landing Page" : "1. 官网首页"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("client")}
-              className={`px-3 py-1.5 rounded-lg transition ${
-                viewMode === "client" ? "bg-emerald-600 text-white" : "text-slate-300 hover:text-white"
-              }`}
-            >
-              {lang === "ar" ? "2. التسجيل ولوحة العميل" : lang === "en" ? "2. Client Portal" : "2. 客户控制台"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("admin")}
-              className={`px-3 py-1.5 rounded-lg transition ${
-                viewMode === "admin" ? "bg-emerald-600 text-white" : "text-slate-300 hover:text-white"
-              }`}
-            >
-              {lang === "ar" ? "3. لوحة إدارة العمليات" : lang === "en" ? "3. Admin Console" : "3. 运营管理后台"}
-            </button>
-          </div>
+          {/* Navigation Links */}
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-200">
+            <a href="#overview" className="hover:text-[#C58B38] transition">
+              {t.nav.overview}
+            </a>
+            <a href="#tracks" className="hover:text-[#C58B38] transition">
+              {t.nav.tracks}
+            </a>
+            <a href="#process" className="hover:text-[#C58B38] transition">
+              {t.nav.process}
+            </a>
+            <a href="#apply" className="hover:text-[#C58B38] transition">
+              {t.nav.apply}
+            </a>
+          </nav>
 
-          <div className="inline-flex rounded-lg bg-slate-800 p-1 text-xs">
-            {(["ar", "en", "zh"] as Lang[]).map((l) => (
+          {/* Language Switcher */}
+          <div className="flex items-center gap-1 bg-[#0D233A] p-1 rounded-lg border border-white/10">
+            {(["ar", "en", "zh"] as Lang[]).map((code) => (
               <button
-                key={l}
-                type="button"
-                onClick={() => setLang(l)}
-                className={`px-2.5 py-1 rounded-md font-semibold ${
-                  lang === l ? "bg-white text-slate-900" : "text-slate-300"
+                key={code}
+                onClick={() => setLang(code)}
+                className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                  lang === code
+                    ? "bg-[#C58B38] text-[#0A192F]"
+                    : "text-slate-300 hover:text-white"
                 }`}
               >
-                {l === "ar" ? "عربي" : l === "en" ? "EN" : "中文"}
+                {code === "ar" ? "عربي" : code === "en" ? "EN" : "中文"}
               </button>
             ))}
           </div>
         </div>
-      </nav>
+      </header>
 
-      {viewMode === "landing" && (
-        <main className="max-w-6xl mx-auto px-4 py-12 space-y-12">
-          <section className="bg-white border border-slate-200 rounded-3xl p-8 md:p-12 shadow-sm text-center space-y-6">
-            <span className="inline-block px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
-              {lang === "ar"
-                ? "نموذج 8-8-8-8 · إطار زمني مستهدف 88 يوماً"
-                : lang === "en"
-                ? "8-8-8-8 Model · 88-Day Target Cycle"
-                : "8-8-8-8 模式 · 88 天目标周期"}
+      {/* Hero Section */}
+      <section
+        id="overview"
+        className="relative bg-gradient-to-br from-[#0A192F] via-[#0D233A] to-[#0B4F37] text-white py-20 lg:py-28"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold bg-[#C58B38]/20 text-[#C58B38] border border-[#C58B38]/40 mb-6">
+              {t.badge}
             </span>
-            <h1 className="text-2xl md:text-4xl font-extrabold text-slate-900 leading-tight max-w-4xl mx-auto">
-              {lang === "ar"
-                ? "INDOVA — الجسر الذكي لنقل المعرفة الصناعية وتوطين التصنيع بين السعودية والصين"
-                : lang === "en"
-                ? "INDOVA — Smart Bridge for Industrial Knowledge Transfer & Localization Between Saudi Arabia & China"
-                : "INDOVA —— 连接沙特与中国的工业知识转移与制造业本土化智能平台"}
+            <h1 className="text-3xl sm:text-5xl font-bold leading-tight mb-6">
+              {t.heroTitle}
             </h1>
-            <p className="text-sm md:text-base text-slate-600 max-w-3xl mx-auto leading-relaxed">
-              {lang === "ar"
-                ? "نربط المستثمرين والمصانع في المملكة العربية السعودية بنخبة المصانع ومزودي التقنية في الصين عبر 4 مراحل منظمة، مع حجب بيانات الهوية بالكامل حتى اجتياز بوابة الموافقة المزدوجة (8 أيام)."
-                : lang === "en"
-                ? "Connecting Saudi industrial investors and factories with vetted Chinese manufacturers across 4 structured stages, keeping identities strictly protected until the 8-day Mutual Gate is confirmed."
-                : "通过清晰的四阶段路径精准连接沙特工业投资者与中国优质制造企业，在双方完成 8 天双向确认前严格保护商业身份。"}
+            <p className="text-base sm:text-lg text-slate-300 leading-relaxed mb-10">
+              {t.heroSub}
             </p>
-            <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setViewMode("client")}
-                className="px-6 py-3.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700"
+            <div className="flex flex-wrap gap-4">
+              <a
+                href="#apply"
+                className="px-7 py-3.5 rounded-lg bg-[#C58B38] hover:bg-[#B0782E] text-[#0A192F] font-bold text-sm transition shadow-lg"
               >
-                {lang === "ar"
-                  ? "ابدأ عبر بوابة الدخول — $8"
-                  : lang === "en"
-                  ? "Start at Entry Gate — $8"
-                  : "开启准入启动 — $8"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("admin")}
-                className="px-6 py-3.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-100"
+                {t.ctaPrimary}
+              </a>
+              <a
+                href="#tracks"
+                className="px-7 py-3.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm transition"
               >
-                {lang === "ar"
-                  ? "معاينة لوحة العمليات"
-                  : lang === "en"
-                  ? "Preview Admin Console"
-                  : "预览运营后台"}
-              </button>
+                {t.ctaSecondary}
+              </a>
             </div>
-          </section>
+          </div>
 
-          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {STAGES.map((stg) => (
-              <div key={stg.id} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-400">0{stg.id}</span>
-                  <span className="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold">
-                    ${stg.feeUsd.toLocaleString()}
-                  </span>
-                </div>
-                <h3 className="text-base font-bold">{stg.title[lang]}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{stg.summary[lang]}</p>
+          {/* Stats Strip */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-16 pt-10 border-t border-white/15">
+            {t.stats.map((stat, idx) => (
+              <div key={idx} className="bg-white/5 rounded-xl p-5 border border-white/10">
+                <div className="text-3xl font-extrabold text-[#C58B38] mb-1">{stat.value}</div>
+                <div className="text-xs sm:text-sm text-slate-300">{stat.label}</div>
               </div>
             ))}
-          </section>
-        </main>
-      )}
-
-      {viewMode === "client" && (
-        <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-4">
-            <p className="text-xs font-semibold text-slate-600">
-              {lang === "ar"
-                ? `الإطار المستهدف: 88 يوماً · إجمالي المدفوع: $${totalPaidUsd.toLocaleString()}`
-                : lang === "en"
-                ? `Target Window: 88 Days · Total Paid: $${totalPaidUsd.toLocaleString()}`
-                : `目标周期：88 天 · 已累计支付：$${totalPaidUsd.toLocaleString()}`}
-            </p>
-            <button
-              type="button"
-              onClick={() => setClientTab(clientTab === "onboarding" ? "dashboard" : "onboarding")}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-300 hover:bg-slate-100"
-            >
-              {clientTab === "onboarding"
-                ? lang === "ar"
-                  ? "الانتقال إلى لوحة العميل"
-                  : lang === "en"
-                  ? "Switch to Client Dashboard"
-                  : "切换至客户控制台"
-                : lang === "ar"
-                ? "العودة لخطوات التسجيل"
-                : lang === "en"
-                ? "Back to Onboarding"
-                : "返回建档步骤"}
-            </button>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {STAGES.map((stg) => {
-              const isPaid = paidStages.includes(stg.id);
-              const isCurrent = unlockedStage === stg.id;
-              return (
-                <div
-                  key={stg.id}
-                  className={`rounded-2xl border p-4 ${
-                    isCurrent
-                      ? "bg-white border-emerald-600 ring-2 ring-emerald-600/15"
-                      : isPaid
-                      ? "bg-emerald-50/60 border-emerald-200"
-                      : "bg-white border-slate-200 opacity-80"
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-xs font-bold mb-1">
-                    <span>0{stg.id}</span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-slate-900 text-white">
-                      ${stg.feeUsd.toLocaleString()}
-                    </span>
-                  </div>
-                  <h3 className="font-bold text-sm">{stg.title[lang]}</h3>
-                  <p className="text-xs text-slate-600 mt-1">{stg.summary[lang]}</p>
-                </div>
-              );
-            })}
-          </div>
-
-          {clientTab === "onboarding" ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setUnlockedStage(2);
-                setClientTab("dashboard");
-              }}
-              className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5 shadow-sm"
-            >
-              <div className="flex gap-2 text-xs font-bold">
-                {[1, 2, 3].map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setStep(s as 1 | 2 | 3)}
-                    className={`px-3 py-1.5 rounded-full ${
-                      step === s ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {lang === "ar" ? `خطوة ${s}` : lang === "en" ? `Step ${s}` : `第 ${s} 步`}
-                  </button>
-                ))}
-              </div>
-
-              {step === 1 && (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setSide("SA")}
-                      className={`p-4 rounded-xl border text-start text-sm font-bold ${
-                        side === "SA" ? "border-emerald-600 bg-emerald-50/60" : "border-slate-200"
-                      }`}
-                    >
-                      {lang === "ar" ? "الطرف السعودي (مستثمر / مصنع)" : lang === "en" ? "Saudi Entity" : "沙特方主体"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSide("CN")}
-                      className={`p-4 rounded-xl border text-start text-sm font-bold ${
-                        side === "CN" ? "border-emerald-600 bg-emerald-50/60" : "border-slate-200"
-                      }`}
-                    >
-                      {lang === "ar" ? "الطرف الصيني (مصنع / مزود تقنية)" : lang === "en" ? "Chinese Entity" : "中方主体"}
-                    </button>
-                  </div>
-                  <select
-                    value={sector}
-                    onChange={(e) => setSector(e.target.value as SectorKey)}
-                    className="w-full rounded-xl border border-slate-300 p-3 text-sm bg-white"
-                  >
-                    {(Object.keys(SECTORS) as SectorKey[]).map((k) => (
-                      <option key={k} value={k}>
-                        {SECTORS[k][lang]}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => setStep(2)}
-                      className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold"
-                    >
-                      {lang === "ar" ? "التالي" : lang === "en" ? "Next" : "下一步"}
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {step === 2 && (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <input
-                      value={cooperationModel}
-                      onChange={(e) => setCooperationModel(e.target.value)}
-                      className="rounded-xl border border-slate-300 p-2.5 text-sm"
-                    />
-                    <input
-                      value={capexRange}
-                      onChange={(e) => setCapexRange(e.target.value)}
-                      className="rounded-xl border border-slate-300 p-2.5 text-sm"
-                    />
-                    <input
-                      value={timeline}
-                      onChange={(e) => setTimeline(e.target.value)}
-                      className="rounded-xl border border-slate-300 p-2.5 text-sm"
-                    />
-                  </div>
-                  <div className="flex justify-between">
-                    <button
-                      type="button"
-                      onClick={() => setStep(1)}
-                      className="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold"
-                    >
-                      {lang === "ar" ? "السابق" : lang === "en" ? "Back" : "上一步"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setStep(3)}
-                      className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold"
-                    >
-                      {lang === "ar" ? "التالي" : lang === "en" ? "Next" : "下一步"}
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {step === 3 && (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <input
-                      required
-                      value={legalName}
-                      onChange={(e) => setLegalName(e.target.value)}
-                      placeholder={lang === "ar" ? "الاسم القانوني للمنشأة" : lang === "en" ? "Legal Entity Name" : "企业法定名称"}
-                      className="rounded-xl border border-slate-300 p-2.5 text-sm"
-                    />
-                    <input
-                      required
-                      value={regNumber}
-                      onChange={(e) => setRegNumber(e.target.value)}
-                      placeholder={lang === "ar" ? "رقم السجل / الرخصة" : lang === "en" ? "Registration ID" : "注册号 / 营业执照号"}
-                      className="rounded-xl border border-slate-300 p-2.5 text-sm"
-                    />
-                    <input
-                      required
-                      value={contactInfo}
-                      onChange={(e) => setContactInfo(e.target.value)}
-                      placeholder={lang === "ar" ? "الجوال / البريد / WeChat" : lang === "en" ? "Phone / Email / WeChat" : "电话 / 邮箱 / 微信"}
-                      className="rounded-xl border border-slate-300 p-2.5 text-sm"
-                    />
-                  </div>
-                  <div className="flex justify-between">
-                    <button
-                      type="button"
-                      onClick={() => setStep(2)}
-                      className="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold"
-                    >
-                      {lang === "ar" ? "السابق" : lang === "en" ? "Back" : "上一步"}
-                    </button>
-                    <button
-                      type="submit"
-                      className="px-6 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold"
-                    >
-                      {STAGES[0].cta[lang]}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </form>
-          ) : (
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
-                    {SECTORS[sector][lang]}
-                  </span>
-                  <h2 className="text-lg font-bold mt-2">
-                    {lang === "ar"
-                      ? `المرحلة الحالية: ${STAGES[unlockedStage - 1]?.title.ar}`
-                      : lang === "en"
-                      ? `Current Stage: ${STAGES[unlockedStage - 1]?.title.en}`
-                      : `当前阶段：${STAGES[unlockedStage - 1]?.title.zh}`}
-                  </h2>
-                </div>
-                {unlockedStage <= 4 && !paidStages.includes(unlockedStage) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPaidStages((p) => [...p, unlockedStage]);
-                      if (unlockedStage < 4) setUnlockedStage(unlockedStage + 1);
-                    }}
-                    className="px-5 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold"
-                  >
-                    {STAGES[unlockedStage - 1].cta[lang]}
-                  </button>
-                )}
-              </div>
-
-              <div className="border border-emerald-200 bg-emerald-50/40 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <p className="text-sm font-bold">
-                    {lang === "ar"
-                      ? "بوابة الموافقة المزدوجة (نافذة 8 أيام) — تطابق 89.8% WSM"
-                      : lang === "en"
-                      ? "Mutual Gate (8-Day Window) — 89.8% WSM Match"
-                      : "双向确认机制（8 天窗口）—— 89.8% WSM 匹配"}
-                  </p>
-                  <p className="text-xs text-slate-600 mt-1">
-                    {lang === "ar"
-                      ? "الهوية محجوبة بالكامل حتى تأكيد الطرفين وتفعيل الإغلاق والتنفيذ ($8,000)."
-                      : lang === "en"
-                      ? "Identity remains hidden until both parties confirm and activate Deal Execution ($8,000)."
-                      : "在双方确认并激活签约落地（$8,000）前身份严格保密。"}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMutualGateConfirmed(true)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold"
-                >
-                  {mutualGateConfirmed
-                    ? lang === "ar"
-                      ? "تم التأكيد ✓"
-                      : lang === "en"
-                      ? "Confirmed ✓"
-                      : "已确认 ✓"
-                    : lang === "ar"
-                    ? "تأكيد الموافقة المزدوجة"
-                    : lang === "en"
-                    ? "Confirm Mutual Gate"
-                    : "确认双向推进"}
-                </button>
-              </div>
-
-              <div className="flex flex-wrap gap-2 text-xs">
-                {(
-                  [
-                    { key: "REASSIGN", ar: "ترحيل لشريك بديل", en: "Reassign Partner", zh: "匹配替代伙伴" },
-                    { key: "HOLD", ar: "تجميد الرصيد", en: "Credit Hold", zh: "冻结额度" },
-                    { key: "REFUND", ar: "استرداد المبلغ", en: "Refund", zh: "申请退款" },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    onClick={() => setSafeguardChoice(opt.key)}
-                    className={`px-3 py-1.5 rounded-lg border font-semibold ${
-                      safeguardChoice === opt.key ? "bg-slate-900 text-white border-slate-900" : "bg-white border-slate-200"
-                    }`}
-                  >
-                    {opt[lang]}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
-      )}
+      </section>
 
-      {viewMode === "admin" && (
-        <div className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm overflow-x-auto">
-            <h2 className="text-base font-bold mb-4">
-              {lang === "ar" ? "سجل الملفات والمطابقات" : lang === "en" ? "Cases & Match Queue" : "档案与匹配队列"}
-            </h2>
-            <table className="w-full text-xs text-start border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
-                  <th className="py-2 px-2 text-start">ID</th>
-                  <th className="py-2 px-2 text-start">WSM</th>
-                  <th className="py-2 px-2 text-start">88d</th>
-                  <th className="py-2 px-2 text-start">8d Gate</th>
-                </tr>
-              </thead>
-              <tbody>
-                {cases.map((item) => (
-                  <tr
-                    key={item.id}
-                    onClick={() => setSelectedCaseId(item.id)}
-                    className={`border-b border-slate-100 cursor-pointer ${
-                      item.id === selectedCase.id ? "bg-emerald-50/70 font-bold" : "hover:bg-slate-50"
-                    }`}
-                  >
-                    <td className="py-3 px-2">{item.matchCode}</td>
-                    <td className="py-3 px-2">{item.wsmScore}%</td>
-                    <td className="py-3 px-2">{item.daysRemaining88}d</td>
-                    <td className="py-3 px-2">{item.gateStatus}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {/* Cooperation Tracks */}
+      <section id="tracks" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-14">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#0A192F] mb-3">{t.tracksTitle}</h2>
+          <p className="text-slate-600 text-sm sm:text-base">{t.tracksSub}</p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6">
+          {t.tracks.map((track) => (
+            <div
+              key={track.code}
+              className="bg-white rounded-2xl p-7 shadow-sm border border-slate-200/80 hover:border-[#0C5A3E] transition flex flex-col justify-between"
+            >
+              <div>
+                <div className="inline-flex items-center justify-center px-3 py-1 rounded-md bg-[#0C5A3E]/10 text-[#0C5A3E] font-bold text-xs tracking-wider mb-5">
+                  {track.code}
+                </div>
+                <h3 className="text-xl font-bold text-[#0A192F] mb-3">{track.title}</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">{track.desc}</p>
+              </div>
+              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#0C5A3E]">
+                <span>INDOVA Framework</span>
+                <span>→</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 8-8-8-8 Process Gates */}
+      <section id="process" className="py-20 bg-white border-y border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0A192F] mb-3">{t.stagesTitle}</h2>
+            <p className="text-slate-600 text-sm sm:text-base">{t.stagesSub}</p>
           </div>
 
-          <aside className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
-            <h3 className="text-base font-bold">{selectedCase.matchCode}</h3>
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
-              <p><strong>SA:</strong> {selectedCase.saudiEntity}</p>
-              <p><strong>CN:</strong> {selectedCase.chineseEntity}</p>
-              <p className="text-amber-800 pt-1">{selectedCase.gapAlert}</p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() =>
-                setCases((prev) =>
-                  prev.map((c) => (c.id === selectedCase.id ? { ...c, isVerified: true } : c))
-                )
-              }
-              className="w-full py-2 px-3 rounded-xl text-xs font-bold bg-emerald-600 text-white"
-            >
-              {selectedCase.isVerified
-                ? lang === "ar"
-                  ? "معتمد كطرف موثّق ✓"
-                  : lang === "en"
-                  ? "Verified Entity ✓"
-                  : "已认证主体 ✓"
-                : lang === "ar"
-                ? "اعتماد التوثيق"
-                : lang === "en"
-                ? "Approve Verification"
-                : "通过资质核验"}
-            </button>
-
-            <div className="border-t border-slate-200 pt-3 space-y-2">
-              <p className="text-xs font-bold">WSM Live: {liveWsm}%</p>
-              <input type="range" min={0} max={100} value={c5Score} onChange={(e) => setC5Score(Number(e.target.value))} className="w-full" />
-              <input type="range" min={0} max={100} value={c7Score} onChange={(e) => setC7Score(Number(e.target.value))} className="w-full" />
-              <button
-                type="button"
-                onClick={() =>
-                  setCases((prev) =>
-                    prev.map((c) => (c.id === selectedCase.id ? { ...c, wsmScore: liveWsm } : c))
-                  )
-                }
-                className="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-slate-900 text-white"
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {t.stages.map((stage) => (
+              <div
+                key={stage.step}
+                className="rounded-2xl p-6 bg-[#F4F7F6] border border-slate-200/90 relative"
               >
-                {lang === "ar" ? "تحديث نتيجة WSM" : lang === "en" ? "Save WSM Score" : "更新 WSM 分数"}
-              </button>
-            </div>
-          </aside>
+                <div className="flex items-center justify-between mb-5">
+                  <span className="text-xs font-bold px-2.5 py-1 rounded bg-[#0A192F] text-white">
+                    GATE {stage.step}
+                  </span>
+                  <span className="text-lg font-extrabold text-[#C58B38]">{stage.fee}</span>
+                </div>
+                <h3 className="text-lg font-bold text-[#0A192F] mb-2">{stage.title}</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">{stage.desc}</p>
+              </div>
+            ))}
+          </div>
         </div>
-      )}
+      </section>
+
+      {/* Dual Application Portal */}
+      <section id="apply" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-14">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#0A192F] mb-3">{t.applyTitle}</h2>
+          <p className="text-slate-600 text-sm sm:text-base">{t.applySub}</p>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-8">
+          {/* Saudi Side */}
+          <div className="bg-[#0A192F] text-white rounded-2xl p-8 flex flex-col justify-between">
+            <div>
+              <span className="text-xs font-semibold text-[#C58B38] uppercase tracking-wider">
+                KSA • Localization Partner
+              </span>
+              <h3 className="text-2xl font-bold mt-2 mb-3">{t.saudiPartner}</h3>
+              <p className="text-slate-300 text-sm leading-relaxed mb-8">{t.saudiDesc}</p>
+            </div>
+            <a
+              href="mailto:info@indovasa.com?subject=Saudi%20Partner%20Application"
+              className="inline-block text-center w-full py-3.5 rounded-lg bg-[#C58B38] hover:bg-[#B0782E] text-[#0A192F] font-bold text-sm transition"
+            >
+              {t.applyBtn}
+            </a>
+          </div>
+
+          {/* Chinese Side */}
+          <div className="bg-[#0C5A3E] text-white rounded-2xl p-8 flex flex-col justify-between">
+            <div>
+              <span className="text-xs font-semibold text-[#C58B38] uppercase tracking-wider">
+                China • Industrial Tech Provider
+              </span>
+              <h3 className="text-2xl font-bold mt-2 mb-3">{t.chinaPartner}</h3>
+              <p className="text-slate-100 text-sm leading-relaxed mb-8">{t.chinaDesc}</p>
+            </div>
+            <a
+              href="mailto:info@indovasa.com?subject=Chinese%20Manufacturer%20Application"
+              className="inline-block text-center w-full py-3.5 rounded-lg bg-white hover:bg-slate-100 text-[#0A192F] font-bold text-sm transition"
+            >
+              {t.applyBtn}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-[#0A192F] text-slate-400 py-10 border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+          <p>{t.footer}</p>
+          <div className="flex items-center gap-6">
+            <a href="mailto:info@indovasa.com" className="hover:text-[#C58B38] transition">
+              info@indovasa.com
+            </a>
+            <span>www.indovasa.com</span>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
-// === END OF INDOVA ===
