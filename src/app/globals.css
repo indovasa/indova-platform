@@ -1,1 +1,15 @@
 @import "tailwindcss";
+:root {
+  --indova-navy: #0A192F;
+  --indova-navy-light: #0D233A;
+  --indova-emerald: #0C5A3E;
+  --indova-emerald-dark: #0B4F37;
+  --indova-copper: #C58B38;
+  --indova-copper-dark: #B0782E;
+  --indova-bg: #F4F7F6;
+}
+
+body {
+  background-color: var(--indova-bg);
+  color: var(--indova-navy);
+}
