@@ -5,6 +5,9 @@ import React, { useState } from "react";
 type Lang = "ar" | "en" | "zh";
 type SideType = "saudi" | "china";
 
+const SHEET_WEBHOOK_URL =
+  "https://script.google.com/macros/s/AKfycbxM4PxcvFMw5zQA0vauvc1cgr-g7ejBR_ToBbAICYqO3ZSnPh1kiLNwsVl82WMadtuAZA/exec";
+
 const content = {
   ar: {
     dir: "rtl" as const,
@@ -100,9 +103,10 @@ const content = {
       summaryLabel: "نبذة مختصرة عن الاحتياج أو العرض التقني",
       summaryPlaceholder: "اذكر بإيجاز نوع المنتج أو التقنية أو خط الإنتاج المطلوب...",
       submitBtn: "تسجيل المعلومات وإرسالها",
+      submittingBtn: "جاري التسجيل...",
       submittedTitle: "تم تسجيل معلوماتك الأولية بنجاح",
       submittedDesc:
-        "تم تجهيز ملفك المبدئي برقم مرجعي للمراجعة الأولية، وسيتم التواصل معك بعد اعتماد الانتقال للمرحلة الثانية.",
+        "تم تسجيل ملفك في سجل المنصة برقم مرجعي للمراجعة الأولية، وسيتم التواصل معك بعد اعتماد الانتقال للمرحلة الثانية.",
       refLabel: "الرقم المرجعي للطلب",
       closeBtn: "إغلاق",
     },
@@ -202,9 +206,10 @@ const content = {
       summaryLabel: "Brief Summary of Requirement or Technology",
       summaryPlaceholder: "Briefly describe the product, technology, or production line...",
       submitBtn: "Submit Initial Information",
+      submittingBtn: "Submitting...",
       submittedTitle: "Initial Information Recorded",
       submittedDesc:
-        "Your preliminary record has been generated with a reference ID for review before Stage 2 approval.",
+        "Your preliminary record has been saved with a reference ID for review before Stage 2 approval.",
       refLabel: "Reference ID",
       closeBtn: "Close",
     },
@@ -304,8 +309,9 @@ const content = {
       summaryLabel: "需求或技术方案简述",
       summaryPlaceholder: "简要说明产品、技术或生产线需求...",
       submitBtn: "提交初步信息",
+      submittingBtn: "正在提交...",
       submittedTitle: "初步信息已登记",
-      submittedDesc: "已生成初步申请编号供审核，进入第二阶段前将由专人联系确认。",
+      submittedDesc: "已生成初步申请编号并保存供审核，进入第二阶段前将由专人联系确认。",
       refLabel: "申请编号",
       closeBtn: "关闭",
     },
@@ -324,6 +330,7 @@ export default function HomePage() {
   const [contact, setContact] = useState("");
   const [trackCode, setTrackCode] = useState("IKT");
   const [summary, setSummary] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
   const openModalWithSide = (selectedSide: SideType) => {
@@ -332,16 +339,48 @@ export default function HomePage() {
     setIsModalOpen(true);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const refId = `IND-${Math.floor(100000 + Math.random() * 900000)}`;
-    setSubmittedRef(refId);
+    if (isSubmitting) return;
 
-    const subject = encodeURIComponent(`INDOVA Stage 1 Registration [${refId}] - ${side.toUpperCase()}`);
-    const body = encodeURIComponent(
-      `Reference ID: ${refId}\nStatus: NEW_INFO (Pending Stage 2 Approval)\nSide: ${side}\nTrack: ${trackCode}\nName/Role: ${fullName}\nEntity: ${companyName}\nContact: ${contact}\nSummary: ${summary}`
-    );
-    window.location.href = `mailto:info@indovasa.com?subject=${subject}&body=${body}`;
+    setIsSubmitting(true);
+    const refId = `IND-${Math.floor(100000 + Math.random() * 900000)}`;
+
+    const payload = {
+      refId,
+      side,
+      track: trackCode,
+      fullName,
+      companyName,
+      contact,
+      summary,
+    };
+
+    try {
+      await fetch(SHEET_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      setSubmittedRef(refId);
+      setFullName("");
+      setCompanyName("");
+      setContact("");
+      setSummary("");
+    } catch {
+      const subject = encodeURIComponent(`INDOVA Stage 1 Registration [${refId}] - ${side.toUpperCase()}`);
+      const body = encodeURIComponent(
+        `Reference ID: ${refId}\nStatus: NEW_INFO (Pending Stage 2 Approval)\nSide: ${side}\nTrack: ${trackCode}\nName/Role: ${fullName}\nEntity: ${companyName}\nContact: ${contact}\nSummary: ${summary}`
+      );
+      window.location.href = `mailto:info@indovasa.com?subject=${subject}&body=${body}`;
+      setSubmittedRef(refId);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -696,9 +735,10 @@ export default function HomePage() {
 
                   <button
                     type="submit"
-                    className="w-full py-3.5 rounded-lg bg-[#C58B38] hover:bg-[#B0782E] text-[#0A192F] font-bold text-sm transition"
+                    disabled={isSubmitting}
+                    className="w-full py-3.5 rounded-lg bg-[#C58B38] hover:bg-[#B0782E] disabled:opacity-60 text-[#0A192F] font-bold text-sm transition"
                   >
-                    {t.modal.submitBtn}
+                    {isSubmitting ? t.modal.submittingBtn : t.modal.submitBtn}
                   </button>
                 </form>
               </div>
