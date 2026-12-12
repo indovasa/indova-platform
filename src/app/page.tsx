@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 
 type Lang = "ar" | "en" | "zh";
+type SideType = "saudi" | "china";
 
 const content = {
   ar: {
@@ -79,6 +80,27 @@ const content = {
     chinaPartner: "مصنع أو مزود تقنية صيني",
     chinaDesc: "تمتلك تقنية صناعية معتمدة وترغب في التوسع في السوق السعودي عبر شراكة موثوقة.",
     applyBtn: "فتح نموذج التقديم",
+    modal: {
+      title: "تسجيل المعلومات الأولية (الخطوة 1)",
+      subtitle: "أدخل البيانات الأساسية فقط لفتح ملفك المبدئي ومراجعته قبل الانتقال للمرحلة الثانية.",
+      sideSaudi: "مستثمر / مصنع سعودي",
+      sideChina: "مصنع / مزود تقنية صيني",
+      nameLabel: "الاسم الكامل / الصفة",
+      namePlaceholder: "مثال: م. خالد المنصور — مدير التطوير الصناعي",
+      companyLabel: "اسم المنشأة أو الجهة",
+      companyPlaceholder: "مثال: شركة الصناعات المتقدمة",
+      contactLabel: "البريد الإلكتروني أو رقم التواصل / WeChat",
+      contactPlaceholder: "name@company.com أو +966...",
+      trackLabel: "المسار الرئيسي",
+      summaryLabel: "نبذة مختصرة عن الاحتياج أو العرض التقني",
+      summaryPlaceholder: "اذكر بإيجاز نوع المنتج أو التقنية أو خط الإنتاج المطلوب...",
+      submitBtn: "تسجيل المعلومات وإرسالها",
+      submittedTitle: "تم تسجيل معلوماتك الأولية بنجاح",
+      submittedDesc:
+        "تم تجهيز ملفك المبدئي برقم مرجعي للمراجعة الأولية، وسيتم التواصل معك بعد اعتماد الانتقال للمرحلة الثانية.",
+      refLabel: "الرقم المرجعي للطلب",
+      closeBtn: "إغلاق",
+    },
     footer: "INDOVA — منصة نقل المعرفة الصناعية وتوطين التصنيع • جميع الحقوق محفوظة © 2026",
   },
   en: {
@@ -155,6 +177,27 @@ const content = {
     chinaPartner: "Chinese Manufacturer or Tech Provider",
     chinaDesc: "Offering proven industrial technology and seeking structured expansion into the Saudi market.",
     applyBtn: "Start Application",
+    modal: {
+      title: "Initial Information Registration (Step 1)",
+      subtitle: "Submit basic details to open your preliminary file for review prior to Stage 2 approval.",
+      sideSaudi: "Saudi Investor / Manufacturer",
+      sideChina: "Chinese Manufacturer / Tech Provider",
+      nameLabel: "Full Name & Role",
+      namePlaceholder: "e.g., Khalid Al-Mansoor — Industrial Development Lead",
+      companyLabel: "Organization / Entity Name",
+      companyPlaceholder: "e.g., Advanced Industries Co.",
+      contactLabel: "Email or Phone / WeChat",
+      contactPlaceholder: "name@company.com or +966...",
+      trackLabel: "Primary Track",
+      summaryLabel: "Brief Summary of Requirement or Technology",
+      summaryPlaceholder: "Briefly describe the product, technology, or production line...",
+      submitBtn: "Submit Initial Information",
+      submittedTitle: "Initial Information Recorded",
+      submittedDesc:
+        "Your preliminary record has been generated with a reference ID for review before Stage 2 approval.",
+      refLabel: "Reference ID",
+      closeBtn: "Close",
+    },
     footer: "INDOVA — Industrial Knowledge Transfer & Localization Platform • © 2026",
   },
   zh: {
@@ -231,6 +274,26 @@ const content = {
     chinaPartner: "中国制造企业 / 技术供应商",
     chinaDesc: "拥有成熟工业技术与产线能力，希望通过规范机制拓展沙特市场。",
     applyBtn: "进入申请通道",
+    modal: {
+      title: "初步信息登记（第1步）",
+      subtitle: "仅填写基础信息以建立初步档案，审核通过后方可进入第二阶段。",
+      sideSaudi: "沙特投资者 / 制造企业",
+      sideChina: "中国制造企业 / 技术供应商",
+      nameLabel: "姓名与职务",
+      namePlaceholder: "例如：某某 — 工业发展负责人",
+      companyLabel: "企业或机构名称",
+      companyPlaceholder: "例如：某某工业有限公司",
+      contactLabel: "电子邮箱 / 电话 / 微信",
+      contactPlaceholder: "name@company.com 或 WeChat ID",
+      trackLabel: "主要合作路径",
+      summaryLabel: "需求或技术方案简述",
+      summaryPlaceholder: "简要说明产品、技术或生产线需求...",
+      submitBtn: "提交初步信息",
+      submittedTitle: "初步信息已登记",
+      submittedDesc: "已生成初步申请编号供审核，进入第二阶段前将由专人联系确认。",
+      refLabel: "申请编号",
+      closeBtn: "关闭",
+    },
     footer: "INDOVA — 工业知识转移与本地化制造平台 • © 2026",
   },
 };
@@ -239,12 +302,38 @@ export default function HomePage() {
   const [lang, setLang] = useState<Lang>("ar");
   const t = content[lang];
 
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [side, setSide] = useState<SideType>("saudi");
+  const [fullName, setFullName] = useState("");
+  const [companyName, setCompanyName] = useState("");
+  const [contact, setContact] = useState("");
+  const [trackCode, setTrackCode] = useState("IKT");
+  const [summary, setSummary] = useState("");
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+
+  const openModalWithSide = (selectedSide: SideType) => {
+    setSide(selectedSide);
+    setSubmittedRef(null);
+    setIsModalOpen(true);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const refId = `IND-${Math.floor(100000 + Math.random() * 900000)}`;
+    setSubmittedRef(refId);
+
+    const subject = encodeURIComponent(`INDOVA Stage 1 Registration [${refId}] - ${side.toUpperCase()}`);
+    const body = encodeURIComponent(
+      `Reference ID: ${refId}\nStatus: NEW_INFO (Pending Stage 2 Approval)\nSide: ${side}\nTrack: ${trackCode}\nName/Role: ${fullName}\nEntity: ${companyName}\nContact: ${contact}\nSummary: ${summary}`
+    );
+    window.location.href = `mailto:info@indovasa.com?subject=${subject}&body=${body}`;
+  };
+
   return (
     <div dir={t.dir} className="min-h-screen bg-[#F4F7F6] text-[#0A192F] font-sans">
       {/* Header / Navbar */}
-      <header className="sticky top-0 z-50 bg-[#0A192F]/95 backdrop-blur border-b border-white/10 text-white">
+      <header className="sticky top-0 z-50 bg-[#0A192F] border-b border-white/10 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          {/* Brand Logo */}
           <div className="flex items-center gap-3">
             <svg
               width="38"
@@ -260,14 +349,13 @@ export default function HomePage() {
               <path d="M22 29H11V18" stroke="#C58B38" strokeWidth="2.5" strokeLinecap="round" />
             </svg>
             <div>
-              <span className="text-xl font-bold tracking-wider block leading-none">INDOVA</span>
+              <span className="text-xl font-bold tracking-wider block leading-none text-white">INDOVA</span>
               <span className="text-[11px] text-[#C58B38] tracking-widest uppercase">
                 Industrial Knowledge Transfer
               </span>
             </div>
           </div>
 
-          {/* Navigation Links */}
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-200">
             <a href="#overview" className="hover:text-[#C58B38] transition">
               {t.nav.overview}
@@ -283,7 +371,6 @@ export default function HomePage() {
             </a>
           </nav>
 
-          {/* Language Switcher */}
           <div className="flex items-center gap-1 bg-[#0D233A] p-1 rounded-lg border border-white/10">
             {(["ar", "en", "zh"] as Lang[]).map((code) => (
               <button
@@ -292,7 +379,7 @@ export default function HomePage() {
                 className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
                   lang === code
                     ? "bg-[#C58B38] text-[#0A192F]"
-                    : "text-slate-300 hover:text-white"
+                    : "text-slate-200 hover:text-white"
                 }`}
               >
                 {code === "ar" ? "عربي" : code === "en" ? "EN" : "中文"}
@@ -305,29 +392,30 @@ export default function HomePage() {
       {/* Hero Section */}
       <section
         id="overview"
-        className="relative bg-gradient-to-br from-[#0A192F] via-[#0D233A] to-[#0B4F37] text-white py-20 lg:py-28"
+        className="relative bg-gradient-to-br from-[#0A192F] via-[#0D233A] to-[#0C5A3E] text-white py-16 sm:py-24 lg:py-28"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold bg-[#C58B38]/20 text-[#C58B38] border border-[#C58B38]/40 mb-6">
+            <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold bg-[#C58B38]/20 text-[#F3C884] border border-[#C58B38]/40 mb-6">
               {t.badge}
             </span>
-            <h1 className="text-3xl sm:text-5xl font-bold leading-tight mb-6">
+            <h1 className="text-3xl sm:text-5xl font-bold leading-tight mb-6 text-white">
               {t.heroTitle}
             </h1>
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed mb-10">
+            <p className="text-base sm:text-lg text-slate-200 leading-relaxed mb-10">
               {t.heroSub}
             </p>
             <div className="flex flex-wrap gap-4">
-              <a
-                href="#apply"
+              <button
+                type="button"
+                onClick={() => openModalWithSide("saudi")}
                 className="px-7 py-3.5 rounded-lg bg-[#C58B38] hover:bg-[#B0782E] text-[#0A192F] font-bold text-sm transition shadow-lg"
               >
                 {t.ctaPrimary}
-              </a>
+              </button>
               <a
                 href="#tracks"
-                className="px-7 py-3.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm transition"
+                className="px-7 py-3.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold text-sm transition"
               >
                 {t.ctaSecondary}
               </a>
@@ -335,11 +423,11 @@ export default function HomePage() {
           </div>
 
           {/* Stats Strip */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-16 pt-10 border-t border-white/15">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-14 pt-10 border-t border-white/15">
             {t.stats.map((stat, idx) => (
-              <div key={idx} className="bg-white/5 rounded-xl p-5 border border-white/10">
-                <div className="text-3xl font-extrabold text-[#C58B38] mb-1">{stat.value}</div>
-                <div className="text-xs sm:text-sm text-slate-300">{stat.label}</div>
+              <div key={idx} className="bg-[#0A192F]/55 rounded-xl p-5 border border-white/15">
+                <div className="text-3xl font-extrabold text-[#F3C884] mb-1">{stat.value}</div>
+                <div className="text-xs sm:text-sm text-slate-200">{stat.label}</div>
               </div>
             ))}
           </div>
@@ -350,21 +438,21 @@ export default function HomePage() {
       <section id="tracks" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-14">
           <h2 className="text-2xl sm:text-3xl font-bold text-[#0A192F] mb-3">{t.tracksTitle}</h2>
-          <p className="text-slate-600 text-sm sm:text-base">{t.tracksSub}</p>
+          <p className="text-slate-700 text-sm sm:text-base">{t.tracksSub}</p>
         </div>
 
         <div className="grid md:grid-cols-3 gap-6">
           {t.tracks.map((track) => (
             <div
               key={track.code}
-              className="bg-white rounded-2xl p-7 shadow-sm border border-slate-200/80 hover:border-[#0C5A3E] transition flex flex-col justify-between"
+              className="bg-white rounded-2xl p-7 shadow-sm border border-slate-200 hover:border-[#0C5A3E] transition flex flex-col justify-between"
             >
               <div>
-                <div className="inline-flex items-center justify-center px-3 py-1 rounded-md bg-[#0C5A3E]/10 text-[#0C5A3E] font-bold text-xs tracking-wider mb-5">
+                <div className="inline-flex items-center justify-center px-3 py-1 rounded-md bg-[#0C5A3E]/15 text-[#0C5A3E] font-bold text-xs tracking-wider mb-5">
                   {track.code}
                 </div>
                 <h3 className="text-xl font-bold text-[#0A192F] mb-3">{track.title}</h3>
-                <p className="text-slate-600 text-sm leading-relaxed">{track.desc}</p>
+                <p className="text-slate-700 text-sm leading-relaxed">{track.desc}</p>
               </div>
               <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#0C5A3E]">
                 <span>INDOVA Framework</span>
@@ -376,27 +464,27 @@ export default function HomePage() {
       </section>
 
       {/* 8-8-8-8 Process Gates */}
-      <section id="process" className="py-20 bg-white border-y border-slate-200/80">
+      <section id="process" className="py-20 bg-white border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <h2 className="text-2xl sm:text-3xl font-bold text-[#0A192F] mb-3">{t.stagesTitle}</h2>
-            <p className="text-slate-600 text-sm sm:text-base">{t.stagesSub}</p>
+            <p className="text-slate-700 text-sm sm:text-base">{t.stagesSub}</p>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {t.stages.map((stage) => (
               <div
                 key={stage.step}
-                className="rounded-2xl p-6 bg-[#F4F7F6] border border-slate-200/90 relative"
+                className="rounded-2xl p-6 bg-[#F4F7F6] border border-slate-200 relative"
               >
                 <div className="flex items-center justify-between mb-5">
                   <span className="text-xs font-bold px-2.5 py-1 rounded bg-[#0A192F] text-white">
                     GATE {stage.step}
                   </span>
-                  <span className="text-lg font-extrabold text-[#C58B38]">{stage.fee}</span>
+                  <span className="text-lg font-extrabold text-[#A87224]">{stage.fee}</span>
                 </div>
                 <h3 className="text-lg font-bold text-[#0A192F] mb-2">{stage.title}</h3>
-                <p className="text-slate-600 text-sm leading-relaxed">{stage.desc}</p>
+                <p className="text-slate-700 text-sm leading-relaxed">{stage.desc}</p>
               </div>
             ))}
           </div>
@@ -407,48 +495,203 @@ export default function HomePage() {
       <section id="apply" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-14">
           <h2 className="text-2xl sm:text-3xl font-bold text-[#0A192F] mb-3">{t.applyTitle}</h2>
-          <p className="text-slate-600 text-sm sm:text-base">{t.applySub}</p>
+          <p className="text-slate-700 text-sm sm:text-base">{t.applySub}</p>
         </div>
 
         <div className="grid md:grid-cols-2 gap-8">
           {/* Saudi Side */}
           <div className="bg-[#0A192F] text-white rounded-2xl p-8 flex flex-col justify-between">
             <div>
-              <span className="text-xs font-semibold text-[#C58B38] uppercase tracking-wider">
+              <span className="text-xs font-semibold text-[#F3C884] uppercase tracking-wider">
                 KSA • Localization Partner
               </span>
-              <h3 className="text-2xl font-bold mt-2 mb-3">{t.saudiPartner}</h3>
-              <p className="text-slate-300 text-sm leading-relaxed mb-8">{t.saudiDesc}</p>
+              <h3 className="text-2xl font-bold mt-2 mb-3 text-white">{t.saudiPartner}</h3>
+              <p className="text-slate-200 text-sm leading-relaxed mb-8">{t.saudiDesc}</p>
             </div>
-            <a
-              href="mailto:info@indovasa.com?subject=Saudi%20Partner%20Application"
+            <button
+              type="button"
+              onClick={() => openModalWithSide("saudi")}
               className="inline-block text-center w-full py-3.5 rounded-lg bg-[#C58B38] hover:bg-[#B0782E] text-[#0A192F] font-bold text-sm transition"
             >
               {t.applyBtn}
-            </a>
+            </button>
           </div>
 
           {/* Chinese Side */}
           <div className="bg-[#0C5A3E] text-white rounded-2xl p-8 flex flex-col justify-between">
             <div>
-              <span className="text-xs font-semibold text-[#C58B38] uppercase tracking-wider">
+              <span className="text-xs font-semibold text-[#F3C884] uppercase tracking-wider">
                 China • Industrial Tech Provider
               </span>
-              <h3 className="text-2xl font-bold mt-2 mb-3">{t.chinaPartner}</h3>
+              <h3 className="text-2xl font-bold mt-2 mb-3 text-white">{t.chinaPartner}</h3>
               <p className="text-slate-100 text-sm leading-relaxed mb-8">{t.chinaDesc}</p>
             </div>
-            <a
-              href="mailto:info@indovasa.com?subject=Chinese%20Manufacturer%20Application"
+            <button
+              type="button"
+              onClick={() => openModalWithSide("china")}
               className="inline-block text-center w-full py-3.5 rounded-lg bg-white hover:bg-slate-100 text-[#0A192F] font-bold text-sm transition"
             >
               {t.applyBtn}
-            </a>
+            </button>
           </div>
         </div>
       </section>
 
+      {/* Step 1 Initial Information Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 bg-[#0A192F]/75 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white text-[#0A192F] rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+            {submittedRef ? (
+              <div className="space-y-5 text-center py-4">
+                <div className="w-12 h-12 rounded-full bg-[#0C5A3E]/15 text-[#0C5A3E] flex items-center justify-center mx-auto text-xl font-bold">
+                  ✓
+                </div>
+                <h3 className="text-xl font-bold text-[#0A192F]">{t.modal.submittedTitle}</h3>
+                <p className="text-sm text-slate-700 leading-relaxed">{t.modal.submittedDesc}</p>
+                <div className="bg-[#F4F7F6] border border-slate-200 rounded-xl p-4">
+                  <div className="text-xs text-slate-600 mb-1">{t.modal.refLabel}</div>
+                  <div className="text-lg font-extrabold text-[#0A192F] tracking-wider">
+                    {submittedRef}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="w-full py-3 rounded-lg bg-[#0A192F] text-white font-semibold text-sm hover:bg-[#0D233A] transition"
+                >
+                  {t.modal.closeBtn}
+                </button>
+              </div>
+            ) : (
+              <div>
+                <div className="flex items-start justify-between gap-4 mb-5">
+                  <div>
+                    <h3 className="text-xl font-bold text-[#0A192F]">{t.modal.title}</h3>
+                    <p className="text-xs sm:text-sm text-slate-600 mt-1">{t.modal.subtitle}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsModalOpen(false)}
+                    className="text-slate-500 hover:text-[#0A192F] text-lg font-bold px-2"
+                    aria-label="Close"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                {/* Side Toggle */}
+                <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#F4F7F6] border border-slate-200 mb-5">
+                  <button
+                    type="button"
+                    onClick={() => setSide("saudi")}
+                    className={`py-2 px-3 rounded-lg text-xs font-bold transition ${
+                      side === "saudi"
+                        ? "bg-[#0A192F] text-white"
+                        : "text-slate-700 hover:text-[#0A192F]"
+                    }`}
+                  >
+                    {t.modal.sideSaudi}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSide("china")}
+                    className={`py-2 px-3 rounded-lg text-xs font-bold transition ${
+                      side === "china"
+                        ? "bg-[#0C5A3E] text-white"
+                        : "text-slate-700 hover:text-[#0A192F]"
+                    }`}
+                  >
+                    {t.modal.sideChina}
+                  </button>
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[#0A192F] mb-1.5">
+                      {t.modal.nameLabel}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder={t.modal.namePlaceholder}
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0A192F] focus:outline-none focus:border-[#0C5A3E]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#0A192F] mb-1.5">
+                      {t.modal.companyLabel}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={companyName}
+                      onChange={(e) => setCompanyName(e.target.value)}
+                      placeholder={t.modal.companyPlaceholder}
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0A192F] focus:outline-none focus:border-[#0C5A3E]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#0A192F] mb-1.5">
+                      {t.modal.contactLabel}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={contact}
+                      onChange={(e) => setContact(e.target.value)}
+                      placeholder={t.modal.contactPlaceholder}
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0A192F] focus:outline-none focus:border-[#0C5A3E]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#0A192F] mb-1.5">
+                      {t.modal.trackLabel}
+                    </label>
+                    <select
+                      value={trackCode}
+                      onChange={(e) => setTrackCode(e.target.value)}
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0A192F] bg-white focus:outline-none focus:border-[#0C5A3E]"
+                    >
+                      <option value="IKT">IKT</option>
+                      <option value="IJV">IJV</option>
+                      <option value="PLS">PLS</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#0A192F] mb-1.5">
+                      {t.modal.summaryLabel}
+                    </label>
+                    <textarea
+                      rows={3}
+                      required
+                      value={summary}
+                      onChange={(e) => setSummary(e.target.value)}
+                      placeholder={t.modal.summaryPlaceholder}
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0A192F] focus:outline-none focus:border-[#0C5A3E]"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full py-3.5 rounded-lg bg-[#C58B38] hover:bg-[#B0782E] text-[#0A192F] font-bold text-sm transition"
+                  >
+                    {t.modal.submitBtn}
+                  </button>
+                </form>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Footer */}
-      <footer className="bg-[#0A192F] text-slate-400 py-10 border-t border-white/10">
+      <footer className="bg-[#0A192F] text-slate-300 py-10 border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <p>{t.footer}</p>
           <div className="flex items-center gap-6">
