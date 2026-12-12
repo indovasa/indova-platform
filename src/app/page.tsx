@@ -672,9 +672,11 @@ export default function HomePage() {
                       onChange={(e) => setTrackCode(e.target.value)}
                       className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0A192F] bg-white focus:outline-none focus:border-[#0C5A3E]"
                     >
-                      <option value="IKT">IKT</option>
-                      <option value="IJV">IJV</option>
-                      <option value="PLS">PLS</option>
+                      {t.modal.trackOptions.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
